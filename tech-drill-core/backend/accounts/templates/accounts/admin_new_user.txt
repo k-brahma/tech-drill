@@ -1,0 +1,9 @@
+New user registered on TechDrill.
+
+Email    : {{ user.email }}
+Name     : {{ user.full_name|default:"-" }}
+Provider : {{ user.oauth_provider|default:"email/password" }}
+Joined   : {{ user.date_joined }}
+
+---
+TechDrill Admin Notification

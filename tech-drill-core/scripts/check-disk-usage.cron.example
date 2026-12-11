@@ -1,0 +1,9 @@
+# Disk usage alert for TechDrill production.
+# Sends email through the Django email backend, which is configured to use SES in PROD.
+#
+# Install with:
+#   crontab -e
+#
+# Recommended schedule: every 5 minutes.
+#
+7 * * * * /srv/tech-drill/tech-drill-core/scripts/check-disk-usage.sh >> /srv/tech-drill/tech-drill-core/disk-monitor.log 2>&1

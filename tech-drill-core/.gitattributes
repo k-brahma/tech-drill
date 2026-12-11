@@ -1,0 +1,59 @@
+# Ensure all text files use LF line endings
+* text=auto eol=lf
+
+# Shell scripts - always use LF
+*.sh text eol=lf
+
+# Python files - always use LF
+*.py text eol=lf
+
+# JavaScript/TypeScript files - always use LF
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.svelte text eol=lf
+
+# Configuration files - always use LF
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+.env text eol=lf
+.env.* text eol=lf
+
+# Web files - always use LF
+*.html text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.sass text eol=lf
+
+# Documentation - always use LF
+*.md text eol=lf
+*.txt text eol=lf
+
+# Docker files - always use LF
+Dockerfile text eol=lf
+Dockerfile.* text eol=lf
+docker-compose.yml text eol=lf
+docker-compose.*.yml text eol=lf
+
+# Git files - always use LF
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Binary files - don't modify
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary

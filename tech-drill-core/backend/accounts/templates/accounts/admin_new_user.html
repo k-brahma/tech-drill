@@ -1,0 +1,12 @@
+<html>
+<body>
+    <h2>New User Registered</h2>
+    <table style="border-collapse: collapse;">
+        <tr><td style="padding: 4px 12px 4px 0; color: #666;">Email</td><td>{{ user.email }}</td></tr>
+        <tr><td style="padding: 4px 12px 4px 0; color: #666;">Name</td><td>{{ user.full_name|default:"-" }}</td></tr>
+        <tr><td style="padding: 4px 12px 4px 0; color: #666;">Provider</td><td>{{ user.oauth_provider|default:"email/password" }}</td></tr>
+        <tr><td style="padding: 4px 12px 4px 0; color: #666;">Joined</td><td>{{ user.date_joined }}</td></tr>
+    </table>
+    <p style="color: #999; font-size: 12px; margin-top: 24px;">TechDrill Admin Notification</p>
+</body>
+</html>

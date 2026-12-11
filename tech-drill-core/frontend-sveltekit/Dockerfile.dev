@@ -1,0 +1,20 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Playwright on Alpine should use system Chromium (musl-compatible)
+# font-noto-cjk is required so screenshots render Japanese text
+RUN apk add --no-cache chromium font-noto-cjk
+
+# Copy app files
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

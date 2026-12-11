@@ -1,0 +1,8 @@
+Hello {{ full_name|default:"there" }},
+
+We received a request to delete your TechDrill account.
+
+To continue, open this link and confirm the deletion:
+{{ delete_url }}
+
+If you did not request this, ignore this email.

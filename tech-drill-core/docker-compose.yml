@@ -1,0 +1,206 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -p 5432 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend-network
+
+  # Redis for Celery
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend-network
+
+  # Django Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      # Django settings
+      ENV: ${ENV:-PROD}
+      DEBUG: "False"
+      SECRET_KEY: ${SECRET_KEY}
+      SECRET_KEY_FALLBACKS: ${SECRET_KEY_FALLBACKS:-}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY}
+      FIELD_ENCRYPTION_KEY_FALLBACKS: ${FIELD_ENCRYPTION_KEY_FALLBACKS:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      
+      # Database
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      
+      # Redis/Celery
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      
+      # Email (using django-anymail with Amazon SES)
+      EMAIL_SERVICE_PROVIDER: ${EMAIL_SERVICE_PROVIDER}
+      EMAIL_BACKEND: ${EMAIL_BACKEND}
+      AWS_SES_REGION: ${AWS_SES_REGION:-}
+      AWS_SES_ACCESS_KEY_ID: ${AWS_SES_ACCESS_KEY_ID:-}
+      AWS_SES_SECRET_ACCESS_KEY: ${AWS_SES_SECRET_ACCESS_KEY:-}
+      AWS_SES_SESSION_TOKEN: ${AWS_SES_SESSION_TOKEN:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_SES_CONFIGURATION_SET_NAME: ${AWS_SES_CONFIGURATION_SET_NAME:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL}
+      SERVER_EMAIL: ${SERVER_EMAIL}
+      
+      # Google OAuth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      
+      # Anthropic API
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      # identity-linked API key ではリクエスト先 workspace の明示が必須
+      ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5}
+      # Billing (Stripe). Defaults mirror core/settings.py, so an unset variable keeps the code
+      # default. The checkout/portal return URLs are left out on purpose: settings derives them
+      # from FRONTEND_URL, and an empty value here would override that.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PORTAL_CONFIGURATION_ID: ${STRIPE_PORTAL_CONFIGURATION_ID:-}
+      STRIPE_PRICE_ID_PLAN_STANDARD: ${STRIPE_PRICE_ID_PLAN_STANDARD:-}
+      STRIPE_PRICE_ID_PACK_SMALL: ${STRIPE_PRICE_ID_PACK_SMALL:-}
+      STRIPE_PRICE_ID_PACK_MEDIUM: ${STRIPE_PRICE_ID_PACK_MEDIUM:-}
+      STRIPE_PRICE_ID_PACK_LARGE: ${STRIPE_PRICE_ID_PACK_LARGE:-}
+      BILLING_CURRENCY: ${BILLING_CURRENCY:-jpy}
+      BILLING_PLAN_STANDARD_NAME: ${BILLING_PLAN_STANDARD_NAME:-Standard}
+      BILLING_PLAN_STANDARD_AMOUNT: ${BILLING_PLAN_STANDARD_AMOUNT:-0}
+      BILLING_PLAN_STANDARD_MONTHLY_CREDITS: ${BILLING_PLAN_STANDARD_MONTHLY_CREDITS:-0}
+      BILLING_PACK_SMALL_NAME: ${BILLING_PACK_SMALL_NAME:-Small}
+      BILLING_PACK_SMALL_AMOUNT: ${BILLING_PACK_SMALL_AMOUNT:-0}
+      BILLING_PACK_SMALL_CREDITS: ${BILLING_PACK_SMALL_CREDITS:-0}
+      BILLING_PACK_MEDIUM_NAME: ${BILLING_PACK_MEDIUM_NAME:-Medium}
+      BILLING_PACK_MEDIUM_AMOUNT: ${BILLING_PACK_MEDIUM_AMOUNT:-0}
+      BILLING_PACK_MEDIUM_CREDITS: ${BILLING_PACK_MEDIUM_CREDITS:-0}
+      BILLING_PACK_LARGE_NAME: ${BILLING_PACK_LARGE_NAME:-Large}
+      BILLING_PACK_LARGE_AMOUNT: ${BILLING_PACK_LARGE_AMOUNT:-0}
+      BILLING_PACK_LARGE_CREDITS: ${BILLING_PACK_LARGE_CREDITS:-0}
+      BILLING_INITIAL_CREDITS: ${BILLING_INITIAL_CREDITS:-100}
+      BILLING_AI_INPUT_CREDITS_PER_1K: ${BILLING_AI_INPUT_CREDITS_PER_1K:-1}
+      BILLING_AI_OUTPUT_CREDITS_PER_1K: ${BILLING_AI_OUTPUT_CREDITS_PER_1K:-5}
+      BILLING_MONTHLY_CREDITS_ROLLOVER: ${BILLING_MONTHLY_CREDITS_ROLLOVER:-False}
+      BILLING_PAST_DUE_GRACE_DAYS: ${BILLING_PAST_DUE_GRACE_DAYS:-7}
+      
+      # JWT Settings
+      JWT_ACCESS_TOKEN_LIFETIME_MINUTES: ${JWT_ACCESS_TOKEN_LIFETIME_MINUTES}
+      JWT_REFRESH_TOKEN_LIFETIME_DAYS: ${JWT_REFRESH_TOKEN_LIFETIME_DAYS}
+      
+      # App settings
+      FRONTEND_URL: ${FRONTEND_URL}
+      MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE}
+
+      # ドリルカードの取り込み元（コンテナ内パス）
+      DRILL_IMPORT_DIR: /import/cards
+    volumes:
+      # Static files are collected here and served by nginx
+      - static_files:/app/staticfiles
+      # Media files (avatars etc.)
+      - media_files:/app/media
+      # Backup directory
+      - ./backups:/app/backups
+      # カード集（サーバー上の ./cards に配置して import する。repo には含めない）
+      - ./cards:/import/cards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "
+        python manage.py collectstatic --noinput &&
+        gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 4 --threads 2 --timeout 300
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - backend-network
+      - frontend-network
+
+  # Celery Worker
+  # Frontend (SvelteKit)
+  frontend:
+    build:
+      context: ./frontend-sveltekit
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_JWT_ACCESS_TOKEN_LIFETIME_MINUTES: ${JWT_ACCESS_TOKEN_LIFETIME_MINUTES}
+        VITE_JWT_REFRESH_TOKEN_LIFETIME_DAYS: ${JWT_REFRESH_TOKEN_LIFETIME_DAYS}
+    restart: unless-stopped
+    networks:
+      - frontend-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+      - static_files:/usr/share/nginx/html/static:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - frontend-network
+      - backend-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_files:
+  media_files:
+
+networks:
+  backend-network:
+    driver: bridge
+  frontend-network:
+    driver: bridge

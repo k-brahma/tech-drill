@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+  "migrations",
+]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "PLC0415",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"manage.py" = ["PLC0415"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"

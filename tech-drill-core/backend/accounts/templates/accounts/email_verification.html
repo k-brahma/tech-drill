@@ -1,0 +1,30 @@
+<html>
+<body>
+    <h2>Welcome to TechDrill!</h2>
+    <p>Hello {{ full_name }},</p>
+    <p>
+        Thank you for registering with TechDrill.
+        Please verify your email by clicking the button below:
+    </p>
+    <p style="text-align: center; margin: 30px 0;">
+        <a
+            href="{{ verification_url }}"
+            style="
+                background-color: #4CAF50;
+                color: white;
+                padding: 12px 30px;
+                text-decoration: none;
+                border-radius: 4px;
+                display: inline-block;
+            "
+        >
+            Verify Email
+        </a>
+    </p>
+    <p>Or copy and paste this link into your browser:</p>
+    <p><a href="{{ verification_url }}">{{ verification_url }}</a></p>
+    <p>This link will expire in 24 hours.</p>
+    <p>If you didn't create an account, please ignore this email.</p>
+    <p>Best regards,<br>TechDrill Team</p>
+</body>
+</html>

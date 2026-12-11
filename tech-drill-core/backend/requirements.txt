@@ -1,0 +1,36 @@
+Django==5.2
+django-ninja==1.6.2
+django-ninja-extra==0.31.4
+django-ninja-jwt==5.4.4
+django-cors-headers==4.7.0
+psycopg2-binary==2.9.10
+python-decouple==3.8
+celery==5.5.3
+redis==6.2.0
+Pillow==11.3.0
+anthropic==0.60.0
+stripe==13.0.1
+google-auth==2.40.3
+google-auth-oauthlib==1.2.2
+google-auth-httplib2==0.2.0
+cryptography==45.0.7
+python-multipart==0.0.20
+uvicorn==0.35.0
+gunicorn==23.0.0
+whitenoise==6.9.0
+# boto3 は anymail の amazon_ses backend が利用する（S3 ストレージは不使用）
+boto3==1.40.0
+django-cleanup==9.0.0
+email-validator==2.2.0
+django-anymail[amazon_ses]==13.0.1
+pytz==2024.2
+
+# MFA/2FA
+pyotp==2.9.0
+qrcode==8.2
+
+# Testing
+pytest==8.4.1
+pytest-django==4.11.1
+pytest-cov==6.2.1
+ruff==0.12.10

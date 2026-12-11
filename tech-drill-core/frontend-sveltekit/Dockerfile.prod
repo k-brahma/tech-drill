@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+# Build stage
+FROM node:26-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies with cache mount
+RUN --mount=type=cache,target=/root/.npm \
+    npm install
+
+# Copy source code
+COPY . .
+
+# Build arguments
+ARG VITE_API_BASE_URL
+ARG VITE_JWT_ACCESS_TOKEN_LIFETIME_MINUTES
+ARG VITE_JWT_REFRESH_TOKEN_LIFETIME_DAYS
+
+# Set environment variables for build
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_JWT_ACCESS_TOKEN_LIFETIME_MINUTES=$VITE_JWT_ACCESS_TOKEN_LIFETIME_MINUTES
+ENV VITE_JWT_REFRESH_TOKEN_LIFETIME_DAYS=$VITE_JWT_REFRESH_TOKEN_LIFETIME_DAYS
+
+# Build the application with cache mount
+RUN --mount=type=cache,target=/app/.svelte-kit \
+    npm run build
+
+# Production stage
+FROM node:26-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install only production dependencies with cache mount
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --omit=dev
+
+# Copy built application from builder stage
+COPY --from=builder /app/build ./build
+
+# Expose the port the app runs on
+EXPOSE 3000
+
+# Run the application
+CMD ["node", "build"]

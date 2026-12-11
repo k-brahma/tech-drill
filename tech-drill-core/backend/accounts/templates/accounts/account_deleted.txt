@@ -1,0 +1,6 @@
+Hello {{ full_name|default:"there" }},
+
+Your TechDrill account and its data have been deleted, as you confirmed.
+This cannot be undone. Any remaining credits were forfeited with the account.
+
+If you did not request this, reply to this email.

@@ -1,0 +1,9 @@
+# Safe Docker prune for TechDrill production.
+# Keeps Docker volumes intact. Does not run docker system prune.
+#
+# Install with:
+#   crontab -e
+#
+# Recommended schedule: daily at 03:17 JST.
+#
+17 3 * * * /srv/tech-drill/tech-drill-core/scripts/safe-docker-prune.sh >> /srv/tech-drill/tech-drill-core/docker-prune.log 2>&1

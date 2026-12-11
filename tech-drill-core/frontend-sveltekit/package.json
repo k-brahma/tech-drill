@@ -1,0 +1,50 @@
+{
+  "name": "tech-drill-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "build:mobile": "CAPACITOR_BUILD=1 vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:mfa": "playwright test tests/e2e/mfa.spec.js tests/e2e/mfa-integration.spec.js",
+    "test:e2e:mfa:ui": "playwright test tests/e2e/mfa.spec.js tests/e2e/mfa-integration.spec.js --ui",
+    "format": "prettier --write 'src/**/*.{svelte,js,ts,css}'",
+    "format:check": "prettier --check 'src/**/*.{svelte,js,ts,css}'"
+  },
+  "lint-staged": {
+    "src/**/*.{svelte,js,ts,css}": "prettier --write"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.1",
+    "@sveltejs/adapter-auto": "^3.0.0",
+    "@sveltejs/adapter-node": "^5.0.0",
+    "@sveltejs/adapter-static": "^3.0.8",
+    "@sveltejs/kit": "^2.0.0",
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "@types/js-cookie": "^3.0.6",
+    "@types/node": "^25.3.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.1",
+    "prettier-plugin-svelte": "^3.5.1",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "tslib": "^2.4.1",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0"
+  },
+  "type": "module",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "dompurify": "^3.2.6",
+    "js-cookie": "^3.0.5",
+    "jwt-decode": "^4.0.0",
+    "marked": "^12.0.2",
+    "mermaid": "^11.17.2"
+  }
+}
